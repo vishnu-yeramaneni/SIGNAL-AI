@@ -1,0 +1,323 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated SIGNALX researcher workspace profile without sensitive PII leakage.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID of the user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the researcher workspace.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "defaultHorizon": {
+          "type": "string",
+          "enum": ["1Y", "3Y", "5Y"],
+          "description": "Preferred educational forecast horizon."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "defaultHorizon", "createdAt", "updatedAt"]
+    },
+    "ResearchReport": {
+      "title": "ResearchReport",
+      "description": "Saved multi-agent equity research report for an Indian listed company.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ticker": {
+          "type": "string",
+          "description": "NSE/BSE ticker symbol.",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9._\\-]+$"
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Full company legal or common name.",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "sector": {
+          "type": "string",
+          "description": "Industry sector classification.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "exchange": {
+          "type": "string",
+          "enum": ["NSE", "BSE", "NSE/BSE"],
+          "description": "Primary Indian stock exchange."
+        },
+        "dataMode": {
+          "type": "string",
+          "enum": ["grounded_web", "sample_context"],
+          "description": "Indicates whether live search grounding or sample dataset context was used."
+        },
+        "researchSummary": {
+          "type": "string",
+          "description": "Research Agent company overview and indicator summary.",
+          "minLength": 10,
+          "maxLength": 2500
+        },
+        "bullThesis": {
+          "type": "string",
+          "description": "Bull Agent core positive thesis summary.",
+          "minLength": 10,
+          "maxLength": 2500
+        },
+        "bearThesis": {
+          "type": "string",
+          "description": "Bear Agent core risk and opposing thesis summary.",
+          "minLength": 10,
+          "maxLength": 2500
+        },
+        "judgeConclusion": {
+          "type": "string",
+          "description": "Judge Agent balanced comparative conclusion.",
+          "minLength": 10,
+          "maxLength": 2500
+        },
+        "judgeStance": {
+          "type": "string",
+          "enum": ["Constructive Bias", "Balanced Watch", "Cautious Stance"],
+          "description": "Educational research balance indicator."
+        },
+        "forecastHorizon": {
+          "type": "string",
+          "enum": ["1Y", "3Y", "5Y"],
+          "description": "Hypothetical forecast horizon."
+        },
+        "forecastBearPct": {
+          "type": "number",
+          "description": "Hypothetical bear scenario annualized range (%)."
+        },
+        "forecastBasePct": {
+          "type": "number",
+          "description": "Hypothetical base scenario annualized range (%)."
+        },
+        "forecastBullPct": {
+          "type": "number",
+          "description": "Hypothetical bull scenario annualized range (%)."
+        },
+        "forecastAssumptions": {
+          "type": "string",
+          "description": "Explicit assumptions and uncertainty statement.",
+          "minLength": 10,
+          "maxLength": 1500
+        },
+        "factCheckVerdict": {
+          "type": "string",
+          "description": "Fact Checker agent summary of verified vs unsupported claims.",
+          "minLength": 5,
+          "maxLength": 1500
+        },
+        "bullPoints": {
+          "type": "array",
+          "description": "Bounded list of Bull Agent arguments."
+        },
+        "bearPoints": {
+          "type": "array",
+          "description": "Bounded list of Bear Agent risks."
+        },
+        "factChecks": {
+          "type": "array",
+          "description": "Bounded list of claim verification labels."
+        },
+        "sourceRefs": {
+          "type": "array",
+          "description": "Bounded list of source titles or URLs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "ticker",
+        "companyName",
+        "sector",
+        "exchange",
+        "dataMode",
+        "researchSummary",
+        "bullThesis",
+        "bearThesis",
+        "judgeConclusion",
+        "judgeStance",
+        "forecastHorizon",
+        "forecastBearPct",
+        "forecastBasePct",
+        "forecastBullPct",
+        "forecastAssumptions",
+        "factCheckVerdict",
+        "bullPoints",
+        "bearPoints",
+        "factChecks",
+        "sourceRefs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioHolding": {
+      "title": "PortfolioHolding",
+      "description": "Simulated educational portfolio position for risk and diversification analysis.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ticker": {
+          "type": "string",
+          "description": "NSE/BSE ticker symbol.",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9._\\-]+$"
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Company display name.",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "sector": {
+          "type": "string",
+          "description": "Industry sector.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "shares": {
+          "type": "number",
+          "description": "Simulated share quantity."
+        },
+        "avgPriceInr": {
+          "type": "number",
+          "description": "Simulated entry price in INR."
+        },
+        "beta": {
+          "type": "number",
+          "description": "Estimated beta relative to Nifty 50."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "ticker",
+        "companyName",
+        "sector",
+        "shares",
+        "avgPriceInr",
+        "beta",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AssistantQuery": {
+      "title": "AssistantQuery",
+      "description": "Saved Investor Assistant plain-English financial concept explanation.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "question": {
+          "type": "string",
+          "description": "User financial term or question.",
+          "minLength": 2,
+          "maxLength": 400
+        },
+        "conceptTitle": {
+          "type": "string",
+          "description": "Normalized financial concept title.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "explanation": {
+          "type": "string",
+          "description": "Plain-English educational explanation.",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "indianMarketExample": {
+          "type": "string",
+          "description": "Illustrative Indian stock-market example.",
+          "minLength": 5,
+          "maxLength": 1200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "question",
+        "conceptTitle",
+        "explanation",
+        "indianMarketExample",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only researcher profile settings."
+    },
+    "/research_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ResearchReport" },
+      "description": "Owner-scoped saved multi-agent company research reports."
+    },
+    "/portfolio_holdings/{holdingId}": {
+      "schema": { "$ref": "#/entities/PortfolioHolding" },
+      "description": "Owner-scoped simulated portfolio positions."
+    },
+    "/assistant_queries/{queryId}": {
+      "schema": { "$ref": "#/entities/AssistantQuery" },
+      "description": "Owner-scoped saved Investor Assistant Q&A explanations."
+    }
+  }
+}

@@ -1,0 +1,204 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidBoundedStringList(arr, maxItems, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'defaultHorizon', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'defaultHorizon', 'createdAt', 'updatedAt'])
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && isValidId(data.uid)
+        && isValidString(data.displayName, 1, 120)
+        && data.defaultHorizon in ['1Y', '3Y', '5Y']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResearchReport(data) {
+      return data.keys().hasAll([
+          'ownerId', 'ticker', 'companyName', 'sector', 'exchange', 'dataMode',
+          'researchSummary', 'bullThesis', 'bearThesis', 'judgeConclusion', 'judgeStance',
+          'forecastHorizon', 'forecastBearPct', 'forecastBasePct', 'forecastBullPct',
+          'forecastAssumptions', 'factCheckVerdict', 'bullPoints', 'bearPoints',
+          'factChecks', 'sourceRefs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'ticker', 'companyName', 'sector', 'exchange', 'dataMode',
+          'researchSummary', 'bullThesis', 'bearThesis', 'judgeConclusion', 'judgeStance',
+          'forecastHorizon', 'forecastBearPct', 'forecastBasePct', 'forecastBullPct',
+          'forecastAssumptions', 'factCheckVerdict', 'bullPoints', 'bearPoints',
+          'factChecks', 'sourceRefs', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidString(data.ticker, 1, 32)
+        && data.ticker.matches('^[A-Z0-9._\\-]+$')
+        && isValidString(data.companyName, 1, 140)
+        && isValidString(data.sector, 1, 80)
+        && data.exchange in ['NSE', 'BSE', 'NSE/BSE']
+        && data.dataMode in ['grounded_web', 'sample_context']
+        && isValidString(data.researchSummary, 10, 2500)
+        && isValidString(data.bullThesis, 10, 2500)
+        && isValidString(data.bearThesis, 10, 2500)
+        && isValidString(data.judgeConclusion, 10, 2500)
+        && data.judgeStance in ['Constructive Bias', 'Balanced Watch', 'Cautious Stance']
+        && data.forecastHorizon in ['1Y', '3Y', '5Y']
+        && data.forecastBearPct is number && data.forecastBearPct >= -100 && data.forecastBearPct <= 500
+        && data.forecastBasePct is number && data.forecastBasePct >= -100 && data.forecastBasePct <= 500
+        && data.forecastBullPct is number && data.forecastBullPct >= -100 && data.forecastBullPct <= 500
+        && isValidString(data.forecastAssumptions, 10, 1500)
+        && isValidString(data.factCheckVerdict, 5, 1500)
+        && isValidBoundedStringList(data.bullPoints, 10, 400)
+        && isValidBoundedStringList(data.bearPoints, 10, 400)
+        && isValidBoundedStringList(data.factChecks, 10, 400)
+        && isValidBoundedStringList(data.sourceRefs, 10, 400)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolioHolding(data) {
+      return data.keys().hasAll([
+          'ownerId', 'ticker', 'companyName', 'sector', 'shares', 'avgPriceInr', 'beta', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'ticker', 'companyName', 'sector', 'shares', 'avgPriceInr', 'beta', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidString(data.ticker, 1, 32)
+        && data.ticker.matches('^[A-Z0-9._\\-]+$')
+        && isValidString(data.companyName, 1, 140)
+        && isValidString(data.sector, 1, 80)
+        && data.shares is number && data.shares > 0 && data.shares <= 10000000
+        && data.avgPriceInr is number && data.avgPriceInr > 0 && data.avgPriceInr <= 1000000
+        && data.beta is number && data.beta >= 0 && data.beta <= 5
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAssistantQuery(data) {
+      return data.keys().hasAll([
+          'ownerId', 'question', 'conceptTitle', 'explanation', 'indianMarketExample', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'question', 'conceptTitle', 'explanation', 'indianMarketExample', 'createdAt'
+        ])
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidString(data.question, 2, 400)
+        && isValidString(data.conceptTitle, 2, 120)
+        && isValidString(data.explanation, 10, 3000)
+        && isValidString(data.indianMarketExample, 5, 1200)
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'defaultHorizon', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /research_reports/{reportId} {
+      allow get: if isSignedIn() && isValidId(reportId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(reportId)
+        && isValidResearchReport(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(reportId)
+        && existing().ownerId == request.auth.uid
+        && isValidResearchReport(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'researchSummary', 'bullThesis', 'bearThesis', 'judgeConclusion', 'judgeStance',
+          'forecastHorizon', 'forecastBearPct', 'forecastBasePct', 'forecastBullPct',
+          'forecastAssumptions', 'factCheckVerdict', 'bullPoints', 'bearPoints',
+          'factChecks', 'sourceRefs', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(reportId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /portfolio_holdings/{holdingId} {
+      allow get: if isSignedIn() && isValidId(holdingId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(holdingId)
+        && isValidPortfolioHolding(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(holdingId)
+        && existing().ownerId == request.auth.uid
+        && isValidPortfolioHolding(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['shares', 'avgPriceInr', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(holdingId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /assistant_queries/{queryId} {
+      allow get: if isSignedIn() && isValidId(queryId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(queryId)
+        && isValidAssistantQuery(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(queryId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}
